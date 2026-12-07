@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Known texture moves between game versions. Old mods still point at the old file; the runtime plugin
+  rewrites the reference while the mod is being loaded.
+    from       = the path the old mod asks for (as written in its XML, relative to the game folder)
+    to         = the file that holds the same art in the current game
+    sourcerect = optional: the art moved inside the sheet too, use this rectangle instead
+  Anything not listed here is repaired by the generic rules in TextureRepair.cs.
+-->
+<TextureFixes>
+  <!-- 1.15: the burned ballast flora overlay was merged into ballastflora.png (see Content/Items/Electricity/poweritems.xml) -->
+  <Redirect from="Content/Items/Gardening/ballastflora_burned.png" to="Content/Items/Gardening/ballastflora.png" sourcerect="157,260,149,170" />
+</TextureFixes>

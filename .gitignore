@@ -1,0 +1,5 @@
+# build output (the compiled plugin is shipped in the release zip, not in the repository)
+bin/
+obj/
+Windows/
+*.zip

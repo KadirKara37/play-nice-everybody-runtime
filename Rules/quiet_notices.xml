@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Yellow console lines that only report that one of the engine's own automatic fallbacks worked.
+  The runtime plugin does not print them (it counts them instead, see quiet_notices.txt in the PlayNice
+  folder under the game's save folder). Nothing else is filtered. Delete a line to see that notice again.
+    contains = text that identifies the notice
+    why      = why it is safe to leave out
+-->
+<QuietNotices>
+  <Notice contains="but there's a matching item with the identifier. Converting to an item."
+          why="An outpost module made for an older game version lists a decoration as a structure; since 1.15 it is an item. The game converts it on load and the module works." />
+  <Notice contains="so it isn't above any other module: moving the module further would cause it to overlap"
+          why="Outpost layout: the generator could not slide a turret module sideways and keeps it where it was. The outpost is generated normally." />
+  <Notice contains="Not enough space to generate Abyss in the level"
+          why="Level generation: this level is too shallow for an abyss zone, so none is made. A hint for level designers, not a fault." />
+  <Notice contains="Potential error in item variant"
+          why="A hint for mod authors, printed while a mod's own file is read: an item variant inherits part of its crafting recipe from its base item. The recipe works; the Play Nice Everybody patch writes the effective recipe out explicitly." />
+  <!-- white / purple information lines (not warnings) that the game repeats for every mod on every start -->
+  <Notice contains="Accessed texts in an unloaded text package"
+          why="A mod has no translation for the selected language, so its English texts are loaded instead. The game announces every such text file." />
+  <Notice contains="Overriding an affliction or a buff with the identifier"
+          why="A mod replaces an affliction through a regular override. The game mentions each one; the override itself is intended." />
+</QuietNotices>
