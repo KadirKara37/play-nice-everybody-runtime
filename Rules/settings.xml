@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- checkforupdates: when the game starts, ask the public GitHub API once whether a newer release of this
+     plugin exists and show a message at the main menu if so. Nothing about you, your game or your mods is sent,
+     and nothing is downloaded or installed. Set it to "false" to switch the check off. -->
+<Settings checkforupdates="true" />

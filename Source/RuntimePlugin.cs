@@ -40,6 +40,7 @@ namespace PlayNice
             Apply("missing texture repair", () => TextureRepair.Apply(harmony, packageDir));
             Apply("odd-sized texture handling", () => TextureCompression.Apply(harmony));
             Apply("quiet engine notices", () => QuietNotices.Apply(harmony, packageDir));
+            Apply("update notice", () => UpdateCheck.Apply(harmony, packageDir));
         }
 
         private static void Apply(string what, Action action)

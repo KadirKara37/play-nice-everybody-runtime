@@ -37,6 +37,12 @@ Companion mod: the XML compatibility patch **[Play Nice Everybody on the Steam W
    back to English, ...). They are listed, each with the reason, in `Rules/quiet_notices.xml`; the plugin does
    not print them and counts them in `quiet_notices.txt` (same folder as the texture report). Nothing else is
    filtered, and deleting a line from that file brings the notice back.
+5. **Update notice.** A plugin is not updated by Steam and is never downloaded from a server, so the plugin
+   tells you itself when a newer release exists: a message at the main menu with a button that opens the
+   release page, and one line in the console. For that it sends one request per game start to the public
+   GitHub API (the "latest release" of this repository). Nothing about you, your game or your mods is sent,
+   and nothing is downloaded or installed for you. "Skip this version" silences the message until the next
+   release; `checkforupdates="false"` in `Rules/settings.xml` switches the check off completely.
 
 ## Requirements
 
@@ -124,6 +130,12 @@ başka modların içeriği yoktur ve mod listene bağlı değildir.
    olmayan modun İngilizce metne düşmesi vb.) `Rules/quiet_notices.xml` içinde nedenleriyle listelidir. Eklenti
    bunları yazdırmaz, `quiet_notices.txt` içinde sayar. Başka hiçbir şey süzülmez; dosyadan bir satırı silersen
    o bildirim geri gelir.
+5. **Yeni sürüm bildirimi.** Eklentiyi Steam güncellemez, sunucudan da inmez; bu yüzden yeni sürüm çıktığında
+   eklenti kendisi haber verir: ana menüde, indirme sayfasını açan düğmesi olan bir mesaj ve konsolda tek satır.
+   Bunun için oyun her açıldığında GitHub'ın herkese açık API'sine tek bir istek gönderir (bu deponun "son
+   sürümü"). Sen, oyunun ya da modların hakkında hiçbir şey gönderilmez; hiçbir şey kendiliğinden indirilmez
+   ya da kurulmaz. "Bu sürümü atla" mesajı bir sonraki sürüme kadar susturur; `Rules/settings.xml` içinde
+   `checkforupdates="false"` denetimi tamamen kapatır.
 
 ### Kurulum
 
