@@ -11,6 +11,12 @@
           why="An outpost module made for an older game version lists a decoration as a structure; since 1.15 it is an item. The game converts it on load and the module works." />
   <Notice contains="so it isn't above any other module: moving the module further would cause it to overlap"
           why="Outpost layout: the generator could not slide a turret module sideways and keeps it where it was. The outpost is generated normally." />
+  <Notice contains="Could not find a suitable module for the location type"
+          why="Outpost layout: a module pack made before a location type existed does not name that type on its modules, so the generator takes any module that has the wanted flag. The outpost is generated with that module." />
+  <Notice contains="an Upgrade sets 'header', but there's no property with that name"
+          why="The game's own reactor config lists 'header' in an upgrade meant for submarines saved before 1.0. It is not a property, so nothing is set and nothing is missing: the repair header always comes from the item itself. Printed when an old submarine, wreck or beacon station with a reactor is loaded." />
+  <Notice contains="is set to be loaded into memory instead of streaming it from the disk"
+          why="Advice to a mod's author: one of its music files is loaded whole instead of streamed. The sound plays the same; it only takes some more memory. Printed again at every round start. The cure is in that mod's own sound file (stream=&quot;true&quot;)." />
   <Notice contains="Not enough space to generate Abyss in the level"
           why="Level generation: this level is too shallow for an abyss zone, so none is made. A hint for level designers, not a fault." />
   <Notice contains="Potential error in item variant"
