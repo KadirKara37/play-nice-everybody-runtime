@@ -12,6 +12,4 @@
 <ModBridges>
   <Bridge name="advanced-ai-friendly" workshopid="3822006749" versions="3.5.6"
           why="Game 1.15.38 gave HumanAIController.IsFriendly a fifth parameter. Advanced AI 3.5.6 asks for the method with four, finds nothing and leaves its 'allied characters are friendly' rule off ('... the C# rule did not install'). The bridge hands its installer the method under the current signature; the mod then installs and removes its own rule itself." />
-  <Bridge name="luacs-timer-freeze" workshopid="2559634234" versions="1.0.123,1.0.124"
-          why="LuaCsForBarotrauma 1.0.123 and 1.0.124 can freeze the game on the loading screen between two campaign rounds: the loading thread runs a Lua mod's roundStart hook (holding the script lock) and waits for the timer list to start a timer, while the main thread holds the timer list and its due timer waits for the script lock. With the guard a timer that is started from the loading thread is queued and added by the main thread at its next update, through LuaCs's own code. Client side." />
 </ModBridges>

@@ -3,7 +3,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <AssemblyName>PlayNiceRuntimeServer</AssemblyName>
     <RootNamespace>PlayNice</RootNamespace>
-    <Version>0.7.1</Version>
+    <Version>0.7.2</Version>
     <Company>Play Nice Everybody</Company>
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
