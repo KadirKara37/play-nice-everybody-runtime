@@ -84,6 +84,38 @@ namespace PlayNice
             return found;
         }
 
+        /// <summary>Is there a line for this bridge in Rules/mod_bridges.xml?</summary>
+        internal static bool Has(string name)
+        {
+            lock (gate) { return rules != null && rules.ContainsKey(name); }
+        }
+
+        /// <summary>Is this bridge listed for exactly this version of the other mod?</summary>
+        internal static bool MadeFor(string name, string version)
+        {
+            lock (gate)
+            {
+                return version != null && rules != null && rules.TryGetValue(name, out Rule rule) && rule.Versions.Contains(version);
+            }
+        }
+
+        /// <summary>The modversion in the filelist.xml of the package an assembly was loaded from, or null.</summary>
+        internal static string VersionNextTo(Assembly assembly)
+        {
+            try
+            {
+                string folder = System.IO.Path.GetDirectoryName(assembly.Location);
+                for (int up = 0; up < 5 && !string.IsNullOrEmpty(folder); up++)
+                {
+                    string list = System.IO.Path.Combine(folder, "filelist.xml");
+                    if (System.IO.File.Exists(list)) { return (string)XDocument.Load(list).Root.Attribute("modversion"); }
+                    folder = System.IO.Path.GetDirectoryName(folder);
+                }
+            }
+            catch (Exception) { }
+            return null;
+        }
+
         private static void OnAssemblyLoad(object sender, AssemblyLoadEventArgs args)
         {
             Offer(args.LoadedAssembly);

@@ -42,6 +42,7 @@ namespace PlayNice
             Apply("quiet engine notices", () => QuietNotices.Apply(harmony, packageDir));
             Apply("update notice", () => UpdateCheck.Apply(harmony, packageDir));
             Apply("mod bridges", () => ModBridges.Apply(packageDir));
+            Apply("LuaCs timer guard", () => LuaCsGuard.Apply(harmony));
         }
 
         private static void Apply(string what, Action action)
@@ -62,6 +63,7 @@ namespace PlayNice
         {
             harmony = null;     // the game's harmony provider unpatches when the plugin is unloaded
             ModBridges.Remove();
+            LuaCsGuard.Remove();
         }
     }
 

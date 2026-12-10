@@ -56,11 +56,17 @@ Companion mod: the XML compatibility patch **[Play Nice Everybody on the Steam W
    runs again exactly as its author wrote it. Nothing of the other mod is copied, replaced or changed. Each
    bridge is listed in `Rules/mod_bridges.xml` with the versions of the mod it was made for; **with any other
    version the bridge does nothing**, so it is off the moment the author updates the mod. Delete its line to
-   switch it off yourself. One bridge exists today:
+   switch it off yourself. The bridges today:
    - *Advanced AI - Smarter Bots* 3.5.6 on game 1.15.38: the game's `HumanAIController.IsFriendly` got a fifth
      parameter, the mod asks for the method with four and leaves its "allied characters are friendly" rule
      off (`... the C# rule did not install`). With the bridge the mod's own log says `Allied IsFriendly runs in
      C#.` again. This is a stopgap until the mod is updated, not a fork of it and not affiliated with it.
+   - *LuaCsForBarotrauma* 1.0.123 / 1.0.124: the game can freeze on the loading screen between two campaign
+     rounds. The loading thread runs a Lua mod's `roundStart` hook (holding LuaCs's script lock) and waits for
+     the timer list to start a timer; the main thread holds the timer list while a due timer waits for the
+     script lock. With the guard, a timer that is started from any thread other than the one that runs the
+     timers is queued and added by that thread at its next update, through LuaCs's own code. It is at most one
+     frame late. Client side (`Source/LuaCsGuard.cs`).
 
 ## Requirements
 
@@ -185,11 +191,17 @@ başka modların içeriği yoktur ve mod listene bağlı değildir.
    bozduğunda eklenti o moda, artık bulamadığı *oyun* parçasını gösterir; modun kendi kuralı yazarının yazdığı
    haliyle yeniden çalışır. Öteki moddan hiçbir şey kopyalanmaz, değiştirilmez. Her köprü, hangi mod sürümleri
    için yapıldığıyla birlikte `Rules/mod_bridges.xml` içinde yazar; **başka bir sürümde köprü hiçbir şey
-   yapmaz**, yani yazar modu güncellediği anda kapanır. Satırı silersen kendin kapatırsın. Bugün tek köprü var:
+   yapmaz**, yani yazar modu güncellediği anda kapanır. Satırı silersen kendin kapatırsın. Bugünkü köprüler:
    - *Advanced AI - Smarter Bots* 3.5.6, oyun 1.15.38: oyunun `HumanAIController.IsFriendly` yöntemine beşinci
      bir parametre eklendi; mod yöntemi dört parametreyle arıyor ve "müttefikler dost sayılır" kuralını kapalı
      bırakıyor (`... the C# rule did not install`). Köprüyle modun kendi günlüğü yine `Allied IsFriendly runs
      in C#.` yazar. Mod güncellenene kadar geçici bir çözümdür; modun bir kopyası değildir, yazarıyla bağı yoktur.
+   - *LuaCsForBarotrauma* 1.0.123 / 1.0.124: oyun iki sefer turu arasında yükleme ekranında donabiliyor. Yükleme
+     iş parçacığı bir Lua modunun `roundStart` kancasını çalıştırırken (LuaCs'in betik kilidini tutarak)
+     zamanlayıcı kurmak için zamanlayıcı listesini bekliyor; ana iş parçacığı ise listeyi tutuyor ve süresi
+     gelen zamanlayıcı betik kilidini bekliyor. Korumayla, zamanlayıcıları çalıştıran iş parçacığı dışından
+     kurulan zamanlayıcı kuyruğa alınır ve o iş parçacığı bir sonraki güncellemede LuaCs'in kendi koduyla
+     ekler; en fazla bir kare gecikir. İstemci tarafındadır (`Source/LuaCsGuard.cs`).
 
 ### Kurulum
 
