@@ -40,6 +40,7 @@ namespace PlayNice
         private static readonly ConcurrentQueue<Waiting> waiting = new ConcurrentQueue<Waiting>();
         private static readonly object gate = new object();
         private static readonly HashSet<string> done = new HashSet<string>();
+        private static readonly Dictionary<string, string> versions = new Dictionary<string, string>();
         private static Harmony harmony;
         private static bool listening;
         private static volatile int timerThread;
@@ -90,7 +91,16 @@ namespace PlayNice
                 {
                     if (harmony == null || !done.Add(key)) { return; }
                 }
+                // LuaCs does not run from its package folder: its plugin copies its own files to <game>/LuaCs.Temp and
+                // loads the working copy from there, where no filelist.xml says which version it is. The copy has the
+                // same assembly name as the one in the package folder, which is always loaded first.
+                string name = assembly.GetName().Name ?? "";
                 string version = ModBridges.VersionNextTo(assembly);
+                lock (gate)
+                {
+                    if (version != null) { versions[name] = version; }
+                    else { versions.TryGetValue(name, out version); }
+                }
                 if (!ModBridges.MadeFor(RuleName, version))
                 {
                     if (ModBridges.Has(RuleName))
