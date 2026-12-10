@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Temporary bridges for other people's code mods that a game update broke.
+
+  A bridge copies and changes nothing of the other mod. It only shows the mod's own code where the piece of the
+  game is that it can no longer find, so the mod's own rule runs as its author wrote it.
+
+  versions: the versions of that mod the bridge was made for, separated by commas. With ANY other version the
+  bridge does nothing: when the author updates the mod, their code is on its own again and this line can go.
+  Delete a line to switch its bridge off.
+-->
+<ModBridges>
+  <Bridge name="advanced-ai-friendly" workshopid="3822006749" versions="3.5.6"
+          why="Game 1.15.38 gave HumanAIController.IsFriendly a fifth parameter. Advanced AI 3.5.6 asks for the method with four, finds nothing and leaves its 'allied characters are friendly' rule off ('... the C# rule did not install'). The bridge hands its installer the method under the current signature; the mod then installs and removes its own rule itself." />
+</ModBridges>

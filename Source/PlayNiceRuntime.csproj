@@ -1,9 +1,9 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <AssemblyName>PlayNiceRuntime</AssemblyName>
     <RootNamespace>PlayNice</RootNamespace>
-    <Version>0.4.1</Version>
+    <Version>0.5.0</Version>
     <Company>Play Nice Everybody</Company>
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
@@ -14,9 +14,12 @@
     <GameDir Condition="'$(GameDir)' == ''">..\..\..</GameDir>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\Shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>GameVersion</_Parameter1>
-      <_Parameter2>1.15.34.1</_Parameter2>
+      <_Parameter2>1.15.38.1</_Parameter2>
     </AssemblyAttribute>
     <Reference Include="Barotrauma"><HintPath>$(GameDir)\Barotrauma.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="BarotraumaCore"><HintPath>$(GameDir)\BarotraumaCore.dll</HintPath><Private>false</Private></Reference>

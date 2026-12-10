@@ -1,6 +1,6 @@
 # Play Nice Everybody - Runtime
 
-A small client-side plugin for **Barotrauma 1.15** that fixes the things no XML mod can fix.
+A small plugin for **Barotrauma 1.15** that fixes the things no XML mod can fix.
 It contains no content from other mods and does not depend on your mod list.
 
 **[Download the latest release](https://github.com/KadirKara37/play-nice-everybody-runtime/releases/latest)** · [Türkçe](#türkçe)
@@ -43,10 +43,20 @@ Companion mod: the XML compatibility patch **[Play Nice Everybody on the Steam W
    GitHub API (the "latest release" of this repository). Nothing about you, your game or your mods is sent,
    and nothing is downloaded or installed for you. "Skip this version" silences the message until the next
    release; `checkforupdates="false"` in `Rules/settings.xml` switches the check off completely.
+6. **Temporary bridges for other code mods.** When a game update breaks a single lookup in somebody else's
+   code mod, the plugin can hand that mod the piece of the *game* it no longer finds, so the mod's own rule
+   runs again exactly as its author wrote it. Nothing of the other mod is copied, replaced or changed. Each
+   bridge is listed in `Rules/mod_bridges.xml` with the versions of the mod it was made for; **with any other
+   version the bridge does nothing**, so it is off the moment the author updates the mod. Delete its line to
+   switch it off yourself. One bridge exists today:
+   - *Advanced AI - Smarter Bots* 3.5.6 on game 1.15.38: the game's `HumanAIController.IsFriendly` got a fifth
+     parameter, the mod asks for the method with four and leaves its "allied characters are friendly" rule
+     off (`... the C# rule did not install`). With the bridge the mod's own log says `Allied IsFriendly runs in
+     C#.` again. This is a stopgap until the mod is updated, not a fork of it and not affiliated with it.
 
 ## Requirements
 
-- Barotrauma **1.15.34.1** ("DLC Companion Update") or a later 1.15 build, **Windows**.
+- Barotrauma **1.15.38.1** or a later 1.15 build, **Windows**.
 - No other mod is required (it uses the game's built-in plugin system, not LuaCs).
 
 ## Install
@@ -65,9 +75,13 @@ To check that it works: press F3 on the main menu. With broken mods installed yo
 
 ### Multiplayer
 
-The plugin is client-side only. The game never downloads mods that contain code from a server, so **every
-player installs it themselves** with the steps above. A player without it can still join and play; they only
-keep their own sprite errors and the map scrolling bug.
+The game never downloads mods that contain code from a server, so **every player installs it themselves**
+with the steps above. A player without it can still join and play; they only keep their own sprite errors and
+the map scrolling bug.
+
+The plugin has a small server half that only carries the temporary bridges (fix 6), because the crew's AI
+runs on the server. A server started from the game uses the host's mod list, so **only the host needs it**,
+and it is in the same folder: nothing extra to install.
 
 ## Uninstall
 
@@ -79,8 +93,13 @@ Disable it in the Mods menu and delete the folder. It changes nothing on disk ex
 dotnet build "Source\PlayNiceRuntime.csproj" -c Release "-p:GameDir=C:\Program Files (x86)\Steam\steamapps\common\Barotrauma"
 ```
 
-Copy the resulting `PlayNiceRuntime.dll` to `Windows\Client\`. The project references the game's own assemblies
-from `GameDir`; no game files are part of this repository.
+```powershell
+dotnet build "SourceServer\PlayNiceRuntimeServer.csproj" -c Release "-p:GameDir=C:\Program Files (x86)\Steam\steamapps\common\Barotrauma"
+```
+
+Copy the resulting `PlayNiceRuntime.dll` to `Windows\Client\` and `PlayNiceRuntimeServer.dll` to
+`Windows\Server\`. The projects reference the game's own assemblies from `GameDir`; no game files are part of
+this repository.
 
 ## How it works
 
@@ -92,6 +111,9 @@ A few [Harmony](https://github.com/pardeike/Harmony) patches through the game's 
 - a prefix on `TextureLoader.FromStream` that turns compression off for sizes that cannot be compressed, and
   a prefix on the console's `AddWarning` / `NewMessage` that drops the notices listed in
   `Rules/quiet_notices.xml` (`Source/EngineNotices.cs`).
+
+The temporary bridges patch nothing: when another mod's code is loaded, `Shared/ModBridges.cs` looks up a game
+method by reflection and stores it in the field where that mod keeps the result of its own lookup.
 
 Nothing else in the game is touched. If a game update renames these methods the plugin prints a warning and
 skips that fix instead of breaking the game.
@@ -110,7 +132,7 @@ assistance of AI. Barotrauma is a game by FakeFish and Undertow Games; this is a
 
 ## Türkçe
 
-**Barotrauma 1.15** için küçük bir istemci eklentisi. XML uyumluluk yaması Steam Atölyesi'nde: [Play Nice Everybody](https://steamcommunity.com/sharedfiles/filedetails/?id=3852309628). XML modlarıyla düzeltilemeyen iki şeyi düzeltir; içinde
+**Barotrauma 1.15** için küçük bir eklenti. XML uyumluluk yaması Steam Atölyesi'nde: [Play Nice Everybody](https://steamcommunity.com/sharedfiles/filedetails/?id=3852309628). XML modlarıyla düzeltilemeyen iki şeyi düzeltir; içinde
 başka modların içeriği yoktur ve mod listene bağlı değildir.
 
 ### Ne düzeltir?
@@ -136,6 +158,15 @@ başka modların içeriği yoktur ve mod listene bağlı değildir.
    sürümü"). Sen, oyunun ya da modların hakkında hiçbir şey gönderilmez; hiçbir şey kendiliğinden indirilmez
    ya da kurulmaz. "Bu sürümü atla" mesajı bir sonraki sürüme kadar susturur; `Rules/settings.xml` içinde
    `checkforupdates="false"` denetimi tamamen kapatır.
+6. **Başka kod modları için geçici köprüler.** Bir oyun güncellemesi başkasının kod modundaki tek bir aramayı
+   bozduğunda eklenti o moda, artık bulamadığı *oyun* parçasını gösterir; modun kendi kuralı yazarının yazdığı
+   haliyle yeniden çalışır. Öteki moddan hiçbir şey kopyalanmaz, değiştirilmez. Her köprü, hangi mod sürümleri
+   için yapıldığıyla birlikte `Rules/mod_bridges.xml` içinde yazar; **başka bir sürümde köprü hiçbir şey
+   yapmaz**, yani yazar modu güncellediği anda kapanır. Satırı silersen kendin kapatırsın. Bugün tek köprü var:
+   - *Advanced AI - Smarter Bots* 3.5.6, oyun 1.15.38: oyunun `HumanAIController.IsFriendly` yöntemine beşinci
+     bir parametre eklendi; mod yöntemi dört parametreyle arıyor ve "müttefikler dost sayılır" kuralını kapalı
+     bırakıyor (`... the C# rule did not install`). Köprüyle modun kendi günlüğü yine `Allied IsFriendly runs
+     in C#.` yazar. Mod güncellenene kadar geçici bir çözümdür; modun bir kopyası değildir, yazarıyla bağı yoktur.
 
 ### Kurulum
 
@@ -152,8 +183,9 @@ kırmızı `Could not find the sprite` satırları olmaz.
 
 ### Çok oyunculu
 
-Eklenti yalnızca istemci tarafındadır. Oyun kod içeren modları sunucudan indirmez; bu yüzden **her oyuncu
-kendisi kurar**. Kurmayan oyuncu da sunucuya girip oynayabilir; sadece kendi konsolunda sprite hataları ve harita
+Oyun kod içeren modları sunucudan indirmez; bu yüzden **her oyuncu kendisi kurar**. Eklentinin yalnızca geçici
+köprüleri taşıyan küçük bir sunucu yarısı vardır (mürettebatın yapay zekâsı sunucuda çalışır); oyundan açılan
+sunucu ev sahibinin mod listesini kullandığı için **bu yarı yalnızca sunucuyu açana lazımdır** ve aynı klasördedir. Kurmayan oyuncu da sunucuya girip oynayabilir; sadece kendi konsolunda sprite hataları ve harita
 kaydırma sorunu kalır.
 
 ### Kaldırma
