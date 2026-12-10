@@ -37,12 +37,20 @@ Companion mod: the XML compatibility patch **[Play Nice Everybody on the Steam W
    back to English, ...). They are listed, each with the reason, in `Rules/quiet_notices.xml`; the plugin does
    not print them and counts them in `quiet_notices.txt` (same folder as the texture report). Nothing else is
    filtered, and deleting a line from that file brings the notice back.
-5. **Update notice.** A plugin is not updated by Steam and is never downloaded from a server, so the plugin
-   tells you itself when a newer release exists: a message at the main menu with a button that opens the
-   release page, and one line in the console. For that it sends one request per game start to the public
-   GitHub API (the "latest release" of this repository). Nothing about you, your game or your mods is sent,
-   and nothing is downloaded or installed for you. "Skip this version" silences the message until the next
-   release; `checkforupdates="false"` in `Rules/settings.xml` switches the check off completely.
+5. **Updates itself, but only when you say yes.** A plugin is not updated by Steam and is never downloaded
+   from a server. So the plugin tells you itself when a newer release exists: a message at the main menu and
+   one line in the console. For that it sends one request per game start to the public GitHub API (the
+   "latest release" of this repository). Nothing about you, your game or your mods is sent.
+   The message asks whether the plugin may update itself. **Nothing is downloaded unless you press "Update
+   now".** If you do, it downloads the release zip from this repository's release page, checks it (only files
+   inside the plugin's own folder, only the kinds of file the plugin ships, the version you were told about),
+   keeps a copy of every file it replaces in
+   `%LocalAppData%\Daedalic Entertainment GmbH\Barotrauma\PlayNice\update_backup`, and replaces its own files.
+   Your `Rules/settings.xml` is never replaced. The new version runs after you restart the game, and on that
+   start **the game itself asks you once to approve the new code**; the plugin does not and cannot skip that.
+   "Skip this version" silences the message until the next release. In `Rules/settings.xml`,
+   `selfupdate="false"` turns the message back into a plain link to the release page and
+   `checkforupdates="false"` switches the check off completely.
 6. **Temporary bridges for other code mods.** When a game update breaks a single lookup in somebody else's
    code mod, the plugin can hand that mod the piece of the *game* it no longer finds, so the mod's own rule
    runs again exactly as its author wrote it. Nothing of the other mod is copied, replaced or changed. Each
@@ -70,6 +78,8 @@ Companion mod: the XML compatibility patch **[Play Nice Everybody on the Steam W
 4. The game asks once to confirm that the mod contains code. Confirm it. (It asks again after every update of
    the plugin.)
 
+You do this once. Later versions are offered at the main menu and installed for you when you agree (fix 5).
+
 To check that it works: press F3 on the main menu. With broken mods installed you see a green
 `[Play Nice] repaired N sprite references ...` line and no red `Could not find the sprite` lines.
 
@@ -85,7 +95,9 @@ and it is in the same folder: nothing extra to install.
 
 ## Uninstall
 
-Disable it in the Mods menu and delete the folder. It changes nothing on disk except the report file above.
+Disable it in the Mods menu and delete the folder. Outside its own folder it only writes its report files and
+update backups to `%LocalAppData%\Daedalic Entertainment GmbH\Barotrauma\PlayNice`; delete that folder too if
+you like.
 
 ## Build from source
 
@@ -110,7 +122,11 @@ A few [Harmony](https://github.com/pardeike/Harmony) patches through the game's 
   (`Source/TextureRepair.cs`),
 - a prefix on `TextureLoader.FromStream` that turns compression off for sizes that cannot be compressed, and
   a prefix on the console's `AddWarning` / `NewMessage` that drops the notices listed in
-  `Rules/quiet_notices.xml` (`Source/EngineNotices.cs`).
+  `Rules/quiet_notices.xml` (`Source/EngineNotices.cs`),
+- a postfix on `MainMenuScreen.Update` that shows the update message (`Source/UpdateCheck.cs`). The
+  installer behind its "Update now" button is plain file code in `Source/SelfUpdate.cs`: a loaded DLL cannot
+  be overwritten on Windows, so the old one is renamed to `*.old`, the new one takes its name, and the
+  leftover is deleted at the next start.
 
 The temporary bridges patch nothing: when another mod's code is loaded, `Shared/ModBridges.cs` looks up a game
 method by reflection and stores it in the field where that mod keeps the result of its own lookup.
@@ -152,12 +168,19 @@ başka modların içeriği yoktur ve mod listene bağlı değildir.
    olmayan modun İngilizce metne düşmesi vb.) `Rules/quiet_notices.xml` içinde nedenleriyle listelidir. Eklenti
    bunları yazdırmaz, `quiet_notices.txt` içinde sayar. Başka hiçbir şey süzülmez; dosyadan bir satırı silersen
    o bildirim geri gelir.
-5. **Yeni sürüm bildirimi.** Eklentiyi Steam güncellemez, sunucudan da inmez; bu yüzden yeni sürüm çıktığında
-   eklenti kendisi haber verir: ana menüde, indirme sayfasını açan düğmesi olan bir mesaj ve konsolda tek satır.
-   Bunun için oyun her açıldığında GitHub'ın herkese açık API'sine tek bir istek gönderir (bu deponun "son
-   sürümü"). Sen, oyunun ya da modların hakkında hiçbir şey gönderilmez; hiçbir şey kendiliğinden indirilmez
-   ya da kurulmaz. "Bu sürümü atla" mesajı bir sonraki sürüme kadar susturur; `Rules/settings.xml` içinde
-   `checkforupdates="false"` denetimi tamamen kapatır.
+5. **Kendini günceller, ama yalnızca sen evet dersen.** Eklentiyi Steam güncellemez, sunucudan da inmez; bu
+   yüzden yeni sürüm çıktığında eklenti kendisi haber verir: ana menüde bir mesaj ve konsolda tek satır. Bunun
+   için oyun her açıldığında GitHub'ın herkese açık API'sine tek bir istek gönderir (bu deponun "son sürümü").
+   Sen, oyunun ya da modların hakkında hiçbir şey gönderilmez.
+   Mesaj, eklentinin kendini güncelleyip güncellemeyeceğini sorar. **"Şimdi güncelle"ye basmadıkça hiçbir şey
+   inmez.** Basarsan zip'i bu deponun yayın sayfasından indirir, denetler (yalnızca eklentinin kendi klasörüne
+   ait dosyalar, yalnızca eklentinin taşıdığı dosya türleri, sana söylenen sürüm), değiştireceği her dosyanın
+   eski halini `%LocalAppData%\Daedalic Entertainment GmbH\Barotrauma\PlayNice\update_backup` içine yedekler ve
+   kendi dosyalarını değiştirir. `Rules/settings.xml` senindir, hiç değiştirilmez. Yeni sürüm oyunu yeniden
+   başlatınca çalışır; o açılışta **oyunun kendisi yeni kod için bir kez onay ister**, eklenti bunu atlamaz,
+   atlayamaz. "Bu sürümü atla" mesajı bir sonraki sürüme kadar susturur. `Rules/settings.xml` içinde
+   `selfupdate="false"` mesajı yeniden yalnızca indirme sayfası bağlantısına çevirir, `checkforupdates="false"`
+   denetimi tamamen kapatır.
 6. **Başka kod modları için geçici köprüler.** Bir oyun güncellemesi başkasının kod modundaki tek bir aramayı
    bozduğunda eklenti o moda, artık bulamadığı *oyun* parçasını gösterir; modun kendi kuralı yazarının yazdığı
    haliyle yeniden çalışır. Öteki moddan hiçbir şey kopyalanmaz, değiştirilmez. Her köprü, hangi mod sürümleri
@@ -177,6 +200,8 @@ başka modların içeriği yoktur ve mod listene bağlı değildir.
 3. Oyunu aç, **Modlar** menüsünden **Play Nice Everybody - Runtime**'ı etkinleştir ve listenin **en altına**
    sürükle. Oyun modları alttan yukarı yükler; eklentinin diğer modlardan önce çalışması gerekir.
 4. Oyun bir kez "bu mod kod içeriyor" onayı ister; onayla. (Eklenti her güncellendiğinde tekrar sorar.)
+
+Bunu bir kez yaparsın. Sonraki sürümler ana menüde sorulur ve sen onaylayınca kendiliğinden kurulur (5. madde).
 
 Çalıştığını görmek için ana menüde F3'e bas: yeşil `[Play Nice] repaired N sprite references ...` satırı görünür,
 kırmızı `Could not find the sprite` satırları olmaz.

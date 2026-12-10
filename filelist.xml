@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<contentpackage name="Play Nice Everybody - Runtime" modversion="0.5.0" corepackage="false" gameversion="1.15.38.1">
+<contentpackage name="Play Nice Everybody - Runtime" modversion="0.6.0" corepackage="false" gameversion="1.15.38.1">
   <PluginInfo file="%ModDir%/PluginInfo.xml" />
 </contentpackage>

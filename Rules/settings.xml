@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- checkforupdates: when the game starts, ask the public GitHub API once whether a newer release of this
      plugin exists and show a message at the main menu if so. Nothing about you, your game or your mods is sent,
-     and nothing is downloaded or installed. Set it to "false" to switch the check off. -->
-<Settings checkforupdates="true" />
+     and nothing is downloaded by the check. Set it to "false" to switch the check off.
+     selfupdate: the message offers an "Update now" button; only when you press it the plugin downloads the
+     release from its own GitHub page and replaces its own files (a backup is kept, this file is never
+     replaced, and the game asks you to approve the new code at the next start). Set it to "false" and the
+     message only offers to open the release page. -->
+<Settings checkforupdates="true" selfupdate="true" />
