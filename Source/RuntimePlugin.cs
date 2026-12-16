@@ -36,6 +36,7 @@ namespace PlayNice
             }
             catch (Exception) { /* the fixes that need files are skipped below */ }
 
+            Apply("patch targets", () => PatchTargets.Apply(harmony));     // first: other code mods load right after this plugin
             Apply("campaign map scrolling", () => MapFix.Apply(harmony));
             Apply("missing texture repair", () => TextureRepair.Apply(harmony, packageDir));
             Apply("odd-sized texture handling", () => TextureCompression.Apply(harmony));

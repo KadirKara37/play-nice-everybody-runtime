@@ -61,10 +61,18 @@ Companion mod: the XML compatibility patch **[Play Nice Everybody on the Steam W
      parameter, the mod asks for the method with four and leaves its "allied characters are friendly" rule
      off (`... the C# rule did not install`). With the bridge the mod's own log says `Allied IsFriendly runs in
      C#.` again. This is a stopgap until the mod is updated, not a fork of it and not affiliated with it.
+7. **LuaCs crash on game 1.15.40.0 (temporary, until LuaCs is updated).** Game 1.15.40.0 added an optional
+   parameter to the end of `Character.Create`. LuaCsForBarotrauma 1.0.124 still asks for the method with its old
+   ten parameters, finds nothing, and the game crashes on the main menu. When a mod's patch asks for a game method
+   that only *gained optional parameters at its end*, the plugin answers with the current method, so the mod's own
+   patch attaches as its author wrote it. It steps in only where the patch would fail anyway, only for methods of
+   the game, and only if there is exactly one match. No file or method of LuaCs is touched, and once LuaCs asks for
+   the right method this has nothing left to do. The console (F3) shows `[Play Nice] a mod asked for
+   Character.Create with 10 parameters; the game now has 11 ...` while it is in use.
 
 ## Requirements
 
-- Barotrauma **1.15.38.1** or a later 1.15 build, **Windows**.
+- Barotrauma **1.15.40.0** or a later 1.15 build, **Windows**.
 - No other mod is required (it uses the game's built-in plugin system, not LuaCs).
 
 ## Install
@@ -89,8 +97,8 @@ The game never downloads mods that contain code from a server, so **every player
 with the steps above. A player without it can still join and play; they only keep their own sprite errors and
 the map scrolling bug.
 
-The plugin has a small server half that only carries the temporary bridges (fix 6), because the crew's AI
-runs on the server. A server started from the game uses the host's mod list, so **only the host needs it**,
+The plugin has a small server half that only carries fixes 6 and 7, because the crew's AI runs on the server
+and the server loads LuaCs as well. A server started from the game uses the host's mod list, so **only the host needs it**,
 and it is in the same folder: nothing extra to install.
 
 ## Uninstall
@@ -129,7 +137,9 @@ A few [Harmony](https://github.com/pardeike/Harmony) patches through the game's 
   leftover is deleted at the next start.
 
 The temporary bridges patch nothing: when another mod's code is loaded, `Shared/ModBridges.cs` looks up a game
-method by reflection and stores it in the field where that mod keeps the result of its own lookup.
+method by reflection and stores it in the field where that mod keeps the result of its own lookup. Fix 7
+(`Shared/PatchTargets.cs`) is a postfix on Harmony's own lookup of a patch target, `PatchTools.GetOriginalMethod`,
+and changes its answer only when that answer was "not found".
 
 Nothing else in the game is touched. If a game update renames these methods the plugin prints a warning and
 skips that fix instead of breaking the game.
@@ -190,6 +200,14 @@ başka modların içeriği yoktur ve mod listene bağlı değildir.
      bir parametre eklendi; mod yöntemi dört parametreyle arıyor ve "müttefikler dost sayılır" kuralını kapalı
      bırakıyor (`... the C# rule did not install`). Köprüyle modun kendi günlüğü yine `Allied IsFriendly runs
      in C#.` yazar. Mod güncellenene kadar geçici bir çözümdür; modun bir kopyası değildir, yazarıyla bağı yoktur.
+7. **Oyun 1.15.40.0'daki LuaCs çökmesi (geçici, LuaCs güncellenene kadar).** Oyun 1.15.40.0, `Character.Create`
+   yönteminin sonuna isteğe bağlı bir parametre ekledi. LuaCsForBarotrauma 1.0.124 yöntemi hâlâ eski on
+   parametresiyle arıyor, bulamıyor ve oyun ana menüde çöküyor. Bir modun yaması, oyunun yalnızca *sonuna isteğe
+   bağlı parametre eklenmiş* bir yöntemini ararsa eklenti ona yöntemin bugünkü halini gösterir; modun kendi yaması
+   yazarının yazdığı gibi bağlanır. Yalnızca yama zaten başarısız olacakken, yalnızca oyunun kendi yöntemleri için
+   ve tek bir eşleşme varsa devreye girer. LuaCs'in hiçbir dosyasına ya da yöntemine dokunulmaz; LuaCs doğru
+   yöntemi istemeye başladığında bu düzeltmeye iş kalmaz. Çalışırken konsolda (F3) `[Play Nice] a mod asked for
+   Character.Create with 10 parameters; the game now has 11 ...` satırı görünür.
 
 ### Kurulum
 
@@ -208,8 +226,8 @@ kırmızı `Could not find the sprite` satırları olmaz.
 
 ### Çok oyunculu
 
-Oyun kod içeren modları sunucudan indirmez; bu yüzden **her oyuncu kendisi kurar**. Eklentinin yalnızca geçici
-köprüleri taşıyan küçük bir sunucu yarısı vardır (mürettebatın yapay zekâsı sunucuda çalışır); oyundan açılan
+Oyun kod içeren modları sunucudan indirmez; bu yüzden **her oyuncu kendisi kurar**. Eklentinin yalnızca 6. ve
+7. maddeyi taşıyan küçük bir sunucu yarısı vardır (mürettebatın yapay zekâsı sunucuda çalışır, LuaCs sunucuda da yüklenir); oyundan açılan
 sunucu ev sahibinin mod listesini kullandığı için **bu yarı yalnızca sunucuyu açana lazımdır** ve aynı klasördedir. Kurmayan oyuncu da sunucuya girip oynayabilir; sadece kendi konsolunda sprite hataları ve harita
 kaydırma sorunu kalır.
 
