@@ -43,6 +43,7 @@ namespace PlayNice
             Apply("quiet engine notices", () => QuietNotices.Apply(harmony, packageDir));
             Apply("update notice", () => UpdateCheck.Apply(harmony, packageDir));
             Apply("mod bridges", () => ModBridges.Apply(packageDir));
+            Apply("ignore marks for the crew", () => ObeyIgnore.Apply(harmony));      // the bots of a single-player game
         }
 
         private static void Apply(string what, Action action)

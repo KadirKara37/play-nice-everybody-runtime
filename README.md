@@ -69,6 +69,11 @@ Companion mod: the XML compatibility patch **[Play Nice Everybody on the Steam W
    the game, and only if there is exactly one match. No file or method of LuaCs is touched, and once LuaCs asks for
    the right method this has nothing left to do. The console (F3) shows `[Play Nice] a mod asked for
    Character.Create with 10 parameters; the game now has 11 ...` while it is in use.
+8. **The crew ignoring your "ignore" order.** The game looks at the mark only while a bot *chooses* what to fetch.
+   Mark an item or its cabinet when the bot is already on the way, and it takes the item anyway. When water comes
+   in, the whole crew choose their diving suits within a second, so the mark always came too late. The plugin looks
+   at the mark again on every step of the way: the bot gives the item up and looks for another one. What a bot
+   already wears or carries is left alone, and the mark of a cabinet does not cover an item lying on the floor.
 
 ## Requirements
 
@@ -97,7 +102,7 @@ The game never downloads mods that contain code from a server, so **every player
 with the steps above. A player without it can still join and play; they only keep their own sprite errors and
 the map scrolling bug.
 
-The plugin has a small server half that only carries fixes 6 and 7, because the crew's AI runs on the server
+The plugin has a small server half that only carries fixes 6, 7 and 8, because the crew's AI runs on the server
 and the server loads LuaCs as well. A server started from the game uses the host's mod list, so **only the host needs it**,
 and it is in the same folder: nothing extra to install.
 
@@ -139,7 +144,8 @@ A few [Harmony](https://github.com/pardeike/Harmony) patches through the game's 
 The temporary bridges patch nothing: when another mod's code is loaded, `Shared/ModBridges.cs` looks up a game
 method by reflection and stores it in the field where that mod keeps the result of its own lookup. Fix 7
 (`Shared/PatchTargets.cs`) is a postfix on Harmony's own lookup of a patch target, `PatchTools.GetOriginalMethod`,
-and changes its answer only when that answer was "not found".
+and changes its answer only when that answer was "not found". Fix 8 (`Shared/ObeyIgnore.cs`) is a prefix on
+`AIObjectiveGetItem.Act` and `AIObjectiveGoTo.Act`.
 
 Nothing else in the game is touched. If a game update renames these methods the plugin prints a warning and
 skips that fix instead of breaking the game.
@@ -208,6 +214,10 @@ başka modların içeriği yoktur ve mod listene bağlı değildir.
    ve tek bir eşleşme varsa devreye girer. LuaCs'in hiçbir dosyasına ya da yöntemine dokunulmaz; LuaCs doğru
    yöntemi istemeye başladığında bu düzeltmeye iş kalmaz. Çalışırken konsolda (F3) `[Play Nice] a mod asked for
    Character.Create with 10 parameters; the game now has 11 ...` satırı görünür.
+8. **"Görmezden gel" emrini dinlemeyen mürettebat.** Oyun bu işarete yalnızca bot alacağı eşyayı *seçerken* bakar.
+   Eşyayı ya da dolabını bot yola çıktıktan sonra işaretlersen yine de alır. Su basınca bütün mürettebat bir saniyede
+   dalış giysisi seçtiği için işaret hep geç kalırdı. Eklenti işarete yolun her adımında yeniden bakar: bot vazgeçer ve
+   başka bir tane arar. Botun giydiği ya da taşıdığı eşyaya dokunulmaz; dolabın işareti yerde duran eşyayı kapsamaz.
 
 ### Kurulum
 
@@ -226,8 +236,8 @@ kırmızı `Could not find the sprite` satırları olmaz.
 
 ### Çok oyunculu
 
-Oyun kod içeren modları sunucudan indirmez; bu yüzden **her oyuncu kendisi kurar**. Eklentinin yalnızca 6. ve
-7. maddeyi taşıyan küçük bir sunucu yarısı vardır (mürettebatın yapay zekâsı sunucuda çalışır, LuaCs sunucuda da yüklenir); oyundan açılan
+Oyun kod içeren modları sunucudan indirmez; bu yüzden **her oyuncu kendisi kurar**. Eklentinin yalnızca 6., 7.
+ve 8. maddeyi taşıyan küçük bir sunucu yarısı vardır (mürettebatın yapay zekâsı sunucuda çalışır, LuaCs sunucuda da yüklenir); oyundan açılan
 sunucu ev sahibinin mod listesini kullandığı için **bu yarı yalnızca sunucuyu açana lazımdır** ve aynı klasördedir. Kurmayan oyuncu da sunucuya girip oynayabilir; sadece kendi konsolunda sprite hataları ve harita
 kaydırma sorunu kalır.
 
